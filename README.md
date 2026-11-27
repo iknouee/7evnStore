@@ -8,12 +8,12 @@ A branded Discord community, onboarding, moderation and support bot built with N
 
 ## Features
 
-- Black/silver branded embeds
+- Clean, neutral embeds with no color accents
 - Welcome message and automatic member role
 - Guidelines panel with acknowledgement button
-- Store information panel
-- Support and partnership panels with dropdown ticket creation
-- Private support/partnership ticket channels
+- Store information panel with Bloxburg cash pricing and alt-account enquiry guidance
+- Help and purchase panels plus partnership enquiries with dropdown ticket creation
+- Private help, purchase and partnership ticket channels
 - Ticket close button and staff event logging
 - Persistent configuration and ticket-owner records stored in a private Discord channel
 - `/setup`, `/config show`, `/config set`, `/panel send`, `/announce` and `/serverinfo`
@@ -21,7 +21,9 @@ A branded Discord community, onboarding, moderation and support bot built with N
 
 ## Scope and safety
 
-This bot is designed for community management and general server support. It does not automate Roblox account sales, account transfers, credential delivery, payment collection or transaction coordination. Never store passwords, account credentials, payment details or other sensitive information in Discord messages. Follow Discord and Roblox rules.
+The bot publishes store information and opens private tickets; it does not collect payments or automate delivery. Never share passwords, account credentials, payment details or other sensitive information in Discord messages. Follow Discord and Roblox rules.
+
+Bloxburg cash is listed at **$5 per 1M**, with a **1M minimum** (1M: $5, 2M: $10, 5M: $25, 10M: $50). Alt-account pricing and availability are confirmed in a Purchase ticket.
 
 ## 1. Create the Discord application
 
@@ -110,7 +112,7 @@ Optional bootstrap settings:
 | `TICKET_CATEGORY_ID` | Private ticket category ID |
 | `BRAND_NAME` | `7evnStore` |
 | `BRAND_TAGLINE` | `ELEVATE YOUR EXPERIENCE` |
-| `BRAND_COLOR` | `0xBFC3C9` |
+| `BRAND_COLOR` | `0xBFC3C9` (legacy setting; embeds no longer use color accents) |
 
 The environment variables are initial/default values. After the first database setup, `/config set` saves changes in Discord and those saved settings take precedence on later restarts.
 
@@ -137,7 +139,7 @@ Choose a key and provide a value. Available keys:
 **Brand**
 - `brand_name`
 - `tagline`
-- `brand_color` — use a hex value such as `#BFC3C9`
+- `brand_color` — legacy setting retained for saved configurations; embeds omit color accents
 
 **Welcome**
 - `welcome_title`
@@ -178,8 +180,10 @@ For channel and role settings, paste the corresponding Discord ID as the value. 
 Choose a panel and destination channel:
 - Guidelines
 - Store information
-- Support tickets
+- Help and Purchase tickets
 - Partnership enquiries
+
+The support panel offers Help and Purchase ticket choices. The partnership panel offers the Partnership choice.
 
 ### `/announce`
 

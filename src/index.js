@@ -36,7 +36,7 @@ const envConfig = {
   rules_message: "",
   store_title: "7evnStore · Information",
   store_message: "",
-  support_title: "Customer Support",
+  support_title: "Help & Purchases",
   support_message: "Need help with the 7evnStore community or server? Open a private support ticket below.",
   partnership_title: "Partnership Enquiries",
   partnership_message: "Interested in a community collaboration with 7evnStore? Open a private enquiry and tell us about your community and proposal."
@@ -192,19 +192,12 @@ class DiscordChannelStore {
 }
 
 function brandName() { return liveConfig.brand_name || "7evnStore"; }
-function brandColor() {
-  const raw = String(liveConfig.brand_color || "BFC3C9").trim().replace(/^#/, "").replace(/^0x/i, "");
-  const parsed = Number.parseInt(raw, 16);
-  return Number.isInteger(parsed) && parsed >= 0 && parsed <= 0xFFFFFF ? parsed : 0xBFC3C9;
-}
 function baseEmbed(title, description) {
   return new EmbedBuilder()
-    .setColor(brandColor())
     .setAuthor({ name: brandName(), iconURL: client.user?.displayAvatarURL() })
     .setTitle(title)
     .setDescription(description)
-    .setFooter({ text: liveConfig.tagline || "ELEVATE YOUR EXPERIENCE" })
-    .setTimestamp();
+    .setFooter({ text: liveConfig.tagline || "ELEVATE YOUR EXPERIENCE" });
 }
 function defaultRulesText() {
   return [
@@ -214,7 +207,7 @@ function defaultRulesText() {
     "**02 · Keep it appropriate** — No NSFW content, scams, malicious links, impersonation or deceptive activity.",
     "**03 · No spam** — Avoid flooding chat, unsolicited advertising, mass mentions and repeated messages.",
     "**04 · Protect your privacy** — Never post passwords, login details, personal information or private conversations.",
-    "**05 · Platform rules apply** — Follow Discord's Terms and Community Guidelines and Roblox's Terms. This server does not permit buying, selling, trading or transferring Roblox accounts, or sharing account credentials.",
+    "**05 · Platform rules apply** — Follow Discord's Terms and Community Guidelines and Roblox's Terms. Never share passwords, login details or other sensitive information.",
     "**06 · Listen to staff** — Follow reasonable moderator instructions. Use the support panel if you need help.",
     "",
     "By staying in the server, you agree to follow these guidelines. Staff may remove content or take moderation action when needed."
@@ -222,25 +215,27 @@ function defaultRulesText() {
 }
 function defaultStoreText() {
   return [
-    `Welcome to the official **${brandName()}** community.`,
+    `Welcome to **${brandName()}**. Find Bloxburg cash pricing below, or open a Purchase ticket for questions and alt-account enquiries.`,
     "",
-    "**About this server**",
-    "This is the community hub for announcements, discussion and general support.",
-    "",
-    "**Need assistance?**",
-    "Use the support panel to contact the team. Staff can answer general community questions.",
-    "",
-    "**Important**",
-    "This server does not facilitate Roblox account sales or transfers, credential sharing, or payment arrangements. Follow all applicable platform rules.",
-    "",
-    `**Our standard**\n${liveConfig.tagline || "ELEVATE YOUR EXPERIENCE"}`
+    "Alt-account pricing and availability are confirmed in a Purchase ticket. Never share passwords or login credentials."
   ].join("\n");
 }
 function rulesEmbed() {
   return baseEmbed(liveConfig.rules_title || "Community Guidelines", liveConfig.rules_message || defaultRulesText());
 }
 function storeEmbed() {
-  return baseEmbed(liveConfig.store_title || `${brandName()} · Information`, liveConfig.store_message || defaultStoreText());
+  return baseEmbed(liveConfig.store_title || `${brandName()} · Store`,
+    liveConfig.store_message || defaultStoreText())
+    .addFields(
+      {
+        name: "Bloxburg Cash",
+        value: "**Minimum order: 1M — $5**\n2M — $10 · 5M — $25 · 10M — $50\n**Rate: $5 per 1M**"
+      },
+      {
+        name: "Alt Accounts",
+        value: "Pricing and availability are **confirmed in a Purchase ticket**. Never share passwords or login credentials."
+      }
+    );
 }
 function welcomeEmbed(member) {
   return baseEmbed(
@@ -249,23 +244,27 @@ function welcomeEmbed(member) {
   ).setThumbnail(member.user.displayAvatarURL({ size: 256 }));
 }
 function supportPanelEmbed() {
-  return baseEmbed(liveConfig.support_title || "Customer Support",
-    `${liveConfig.support_message || "Need help with the community or server? Open a private support ticket below."}\n\nPlease include a clear description. Do not share passwords, account credentials or sensitive personal information.`);
+  return baseEmbed(liveConfig.support_title || "Help & Purchases",
+    `${liveConfig.support_message || "Choose Help for community or server questions, or Purchase for Bloxburg cash and alt-account enquiries."}\n\nBloxburg cash starts at **1M for $5** ($5 per 1M). Alt-account pricing and availability are confirmed in a Purchase ticket.\n\nPlease do not share passwords, login credentials or sensitive personal information.`);
 }
 function partnershipPanelEmbed() {
   return baseEmbed(liveConfig.partnership_title || "Partnership Enquiries",
-    `${liveConfig.partnership_message || "Interested in a community collaboration? Open a private enquiry and tell us about your community and proposal."}\n\nPartnership enquiries are reviewed by the team. This is for community collaborations only.`);
+    `${liveConfig.partnership_message || "Interested in a community collaboration? Open a private enquiry and tell us about your community and proposal."}\n\nUse the option below for community partnership enquiries. Please include a short introduction and your proposal.`);
 }
 function welcomeButtons() {
   return new ActionRowBuilder().addComponents(
     new ButtonBuilder().setCustomId("guidelines_ack").setLabel("I've read the guidelines").setStyle(ButtonStyle.Secondary).setEmoji("📜")
   );
 }
-function ticketPanelRow() {
+function ticketPanelRow(types) {
+  const options = {
+    help: { label: "Help", description: "Get help with the server or community.", emoji: "🎫" },
+    purchase: { label: "Purchase", description: "Ask about Bloxburg cash or alt accounts.", emoji: "🛍️" },
+    partnership: { label: "Partnership", description: "Discuss a community collaboration.", emoji: "🤝" }
+  };
   return new ActionRowBuilder().addComponents(
-    new StringSelectMenuBuilder().setCustomId("ticket_create").setPlaceholder("Choose what you need help with").addOptions(
-      { label: "Community Support", description: "Help with the server, roles or community.", value: "support", emoji: "🎫" },
-      { label: "Partnership Enquiry", description: "Discuss a community collaboration.", value: "partnership", emoji: "🤝" }
+    new StringSelectMenuBuilder().setCustomId("ticket_create").setPlaceholder("Choose a ticket type").addOptions(
+      ...types.map(type => ({ ...options[type], value: type }))
     )
   );
 }
@@ -276,9 +275,9 @@ function closeTicketRow() {
 }
 function panelPayload(type) {
   if (type === "rules") return { embeds: [rulesEmbed()], components: [welcomeButtons()] };
-  if (type === "store") return { embeds: [storeEmbed()] };
-  if (type === "support") return { embeds: [supportPanelEmbed()], components: [ticketPanelRow()] };
-  if (type === "partnership") return { embeds: [partnershipPanelEmbed()], components: [ticketPanelRow()] };
+  if (type === "store") return { embeds: [storeEmbed()], components: [ticketPanelRow(["purchase"])] };
+  if (type === "support") return { embeds: [supportPanelEmbed()], components: [ticketPanelRow(["help", "purchase"])] };
+  if (type === "partnership") return { embeds: [partnershipPanelEmbed()], components: [ticketPanelRow(["partnership"])] };
   throw new Error("Unknown panel type.");
 }
 async function ensureDatabaseChannel(guild) {
@@ -334,6 +333,24 @@ async function sendLog(guild, embed) {
 }
 async function createTicket(interaction, type) {
   const guild = interaction.guild;
+  const ticketType = type === "support" ? "help" : type;
+  const ticketDetails = {
+    help: {
+      channelPrefix: "help",
+      title: "Help Ticket",
+      description: "Please describe your server or community question."
+    },
+    purchase: {
+      channelPrefix: "purchase",
+      title: "Purchase Ticket",
+      description: "Tell us whether you're asking about Bloxburg cash or an alt account. Bloxburg cash starts at 1M for $5 ($5 per 1M); alt-account pricing and availability are confirmed here."
+    },
+    partnership: {
+      channelPrefix: "partner",
+      title: "Partnership Enquiry",
+      description: "Please tell us about your community and the collaboration you have in mind."
+    }
+  }[ticketType];
   const ownerKey = `ticket_owner_${interaction.user.id}`;
   const previousId = db?.get(ownerKey);
   if (previousId) {
@@ -341,8 +358,7 @@ async function createTicket(interaction, type) {
     if (previous) return interaction.reply({ content: `You already have an open ticket: ${previous}`, ephemeral: true });
   }
 
-  const isPartnership = type === "partnership";
-  const channelName = `${isPartnership ? "partner" : "support"}-${interaction.user.username}`
+  const channelName = `${ticketDetails.channelPrefix}-${interaction.user.username}`
     .toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 90);
   const overwrites = [
     { id: guild.roles.everyone.id, deny: [PermissionsBitField.Flags.ViewChannel] },
@@ -366,24 +382,22 @@ async function createTicket(interaction, type) {
   });
 
   const options = {
-    name: channelName || `${isPartnership ? "partner" : "support"}-ticket`,
+    name: channelName || `${ticketDetails.channelPrefix}-ticket`,
     type: ChannelType.GuildText,
-    topic: `ticket-owner:${interaction.user.id};type:${type};status:open`,
+    topic: `ticket-owner:${interaction.user.id};type:${ticketType};status:open`,
     permissionOverwrites: overwrites
   };
   if (liveConfig.ticket_category_id) options.parent = liveConfig.ticket_category_id;
   const ticket = await guild.channels.create(options);
   await ticket.send({
     content: `${interaction.user}${liveConfig.support_role_id ? ` <@&${liveConfig.support_role_id}>` : ""}`,
-    embeds: [baseEmbed(isPartnership ? "Partnership Enquiry Opened" : "Support Ticket Opened",
-      `Hello ${interaction.user}, thanks for contacting **${brandName()}**.\n\n${isPartnership
-        ? "Please tell us about your community and the collaboration you have in mind."
-        : "Please explain your community or server-related issue."}\n\nNever share passwords, account credentials or sensitive personal information.`)],
+    embeds: [baseEmbed(ticketDetails.title,
+      `Hello ${interaction.user}, thanks for contacting **${brandName()}**.\n\n${ticketDetails.description}\n\nNever share passwords, login credentials or sensitive personal information.`)],
     components: [closeTicketRow()]
   });
   if (db) await db.set(ownerKey, ticket.id);
   await interaction.reply({ content: `Your private ticket has been created: ${ticket}`, ephemeral: true });
-  await sendLog(guild, baseEmbed("Ticket Created", `${interaction.user} opened ${ticket} (**${type}**).`));
+  await sendLog(guild, baseEmbed("Ticket Created", `${interaction.user} opened ${ticket} (**${ticketType}**).`));
 }
 function isAdmin(interaction) {
   return interaction.memberPermissions?.has(PermissionFlagsBits.Administrator) ||
@@ -516,7 +530,7 @@ client.on("interactionCreate", async interaction => {
 
     if (interaction.isStringSelectMenu() && interaction.customId === "ticket_create") {
       const selected = interaction.values[0];
-      if (!["support", "partnership"].includes(selected)) {
+      if (!["help", "purchase", "partnership", "support"].includes(selected)) {
         return interaction.reply({ content: "That ticket type is not available.", ephemeral: true });
       }
       return createTicket(interaction, selected);
