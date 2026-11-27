@@ -1,0 +1,19 @@
+{
+  "name": "7evnstore-discord-bot",
+  "version": "1.2.0",
+  "private": true,
+  "description": "A polished community, onboarding, moderation and support bot for 7evnStore.",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "check": "node --check src/index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "discord.js": "^14.19.3",
+    "express": "^4.21.2",
+    "dotenv": "^16.4.7"
+  }
+}
